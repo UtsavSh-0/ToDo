@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
@@ -39,7 +40,7 @@ fun ToDoItem(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(30.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (item.isDone) Color(0xFFE0E0E0) else Color.White
+            containerColor = if (item.isDone) Color.LightGray else Color.White
         ),
         border = BorderStroke(1.dp, Color.DarkGray)
     ) {
@@ -54,9 +55,9 @@ fun ToDoItem(
                 modifier = Modifier.size(24.dp)
             ) {
                 Icon(
-                    imageVector = if (item.isDone) Icons.Filled.Circle else Icons.Default.RadioButtonUnchecked,
+                    imageVector = if (item.isDone) Icons.Filled.CheckCircle else Icons.Default.RadioButtonUnchecked,
                     contentDescription = null,
-                    tint = if (item.isDone) Color(0xFF4CAF50) else Color.Gray
+                    tint = if (item.isDone) Color.DarkGray.copy(alpha = 0.8f) else Color.Gray
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))

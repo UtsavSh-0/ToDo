@@ -5,22 +5,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,45 +40,6 @@ fun ToDoListScreen(viewModel: TasksViewModel) {
     val tasks by viewModel.allTasks.collectAsState()
     var taskToEdit by remember { mutableStateOf<TaskItem?>(null) }
     var showEditorDialog by remember { mutableStateOf(false) }
-
-    if (showEditorDialog) {
-        var taskNameText by remember(taskToEdit) { mutableStateOf(taskToEdit?.taskName ?: "") }
-
-        AlertDialog(
-            onDismissRequest = { showEditorDialog = false },
-            title = { Text(text = if (taskToEdit == null) "Add New Task" else "Edit Task") },
-            text = {
-                OutlinedTextField(
-                    value = taskNameText,
-                    onValueChange = { taskNameText = it },
-                    label = { Text("Task Name") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (taskNameText.isNotBlank()) {
-                            if (taskToEdit == null) {
-                                viewModel.addTask(TaskItem(taskName = taskNameText.trim()))
-                            } else {
-                                viewModel.updateTask(taskToEdit!!.copy(taskName = taskNameText.trim()))
-                            }
-                            showEditorDialog = false
-                        }
-                    }
-                ) {
-                    Text(text = if (taskToEdit == null) "Add" else "Save")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showEditorDialog = false }) {
-                    Text("Cancel")
-                }
-            }
-        )
-    }
 
     Scaffold(
         floatingActionButton = {
@@ -126,7 +85,7 @@ fun ToDoListScreen(viewModel: TasksViewModel) {
                 text = "${tasks.filter { !it.isDone }.size} remaining today",
                 color = Color.Gray
             )
-
+            Spacer(modifier = Modifier.height(16.dp))
             if (tasks.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -161,5 +120,26 @@ fun ToDoListScreen(viewModel: TasksViewModel) {
             }
 
         }
+
+    }
+
+    if(showEditorDialog){
+        TaskEditorDialog(
+            task=taskToEdit,
+            onSave={newName->
+                if(taskToEdit==null){
+                    viewModel.addTask(TaskItem(taskName = newName, isDone = false))
+                }else{
+                    taskToEdit?.let{currentTask->
+                        viewModel.updateTask(currentTask.copy(taskName = newName))}
+                }
+                showEditorDialog=false
+                taskToEdit=null
+            },
+            {
+                showEditorDialog=false
+                taskToEdit=null
+            }
+        )
     }
 }
